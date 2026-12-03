@@ -26,8 +26,15 @@ export const PROVIDERS: ProviderConfig[] = [
   {
     id: "openai",
     name: "OpenAI",
-    defaultModel: "gpt-5.6-terra",
-    models: ["gpt-6-astra", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna"],
+    defaultModel: "gpt-6.2-astra",
+    models: [
+      "gpt-6.2-astra",
+      "gpt-6.2-sol",
+      "gpt-6-astra",
+      "gpt-5.6-terra",
+      "gpt-5.6-sol",
+      "gpt-5.6-luna",
+    ],
     baseUrl: "https://api.openai.com/v1",
     style: "openai",
     keysUrl: "https://platform.openai.com/api-keys",
@@ -35,11 +42,14 @@ export const PROVIDERS: ProviderConfig[] = [
   {
     id: "anthropic",
     name: "Anthropic",
-    defaultModel: "claude-fable-5-1",
+    defaultModel: "claude-fable-5-2",
     models: [
+      "claude-fable-5-2",
       "claude-fable-5-1",
       "claude-fable-5",
+      "claude-opus-5-5",
       "claude-opus-5",
+      "claude-sonnet-5-5",
       "claude-sonnet-5",
     ],
     baseUrl: "https://api.anthropic.com/v1",
@@ -49,8 +59,9 @@ export const PROVIDERS: ProviderConfig[] = [
   {
     id: "google",
     name: "Google",
-    defaultModel: "gemini-3.8-flash",
+    defaultModel: "gemini-4-neon",
     models: [
+      "gemini-4-neon",
       "gemini-3.8-flash",
       "gemini-3.6-flash",
       "gemini-3.5-flash",
@@ -103,8 +114,8 @@ export const PROVIDERS: ProviderConfig[] = [
   {
     id: "alibaba",
     name: "Alibaba",
-    defaultModel: "qwen3.8-max",
-    models: ["qwen3.8-max", "qwen3.7-max", "qwen3.7-plus"],
+    defaultModel: "qwen4-max",
+    models: ["qwen4-max", "qwen3.8-max", "qwen3.7-max", "qwen3.7-plus"],
     baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
     style: "openai",
     keysUrl: "https://qwen.ai/apiplatform",
@@ -112,8 +123,8 @@ export const PROVIDERS: ProviderConfig[] = [
   {
     id: "zhipu",
     name: "Zhipu",
-    defaultModel: "glm-5.3",
-    models: ["glm-5.3", "glm-5.2", "glm-5.1"],
+    defaultModel: "glm-5.4",
+    models: ["glm-5.4", "glm-5.3", "glm-5.2", "glm-5.1"],
     baseUrl: "https://api.z.ai/api/paas/v4",
     style: "openai",
     keysUrl: "https://z.ai/model-api",

@@ -1,10 +1,8 @@
-# [chess5.ai](http://chess5.ai)
+# Chess5
 
 **Human vs LLM · Five Games**
 
 A fun open-source experiment for testing how strong LLMs really are at classic board games — Chess, Go, Xiangqi, Gomoku, and Othello — with adjustable difficulty for beginners and kids, plus human-vs-model and model-vs-model play, spectating, and stats.
-
-> **Please note:** the hosted site [chess5.ai](https://chess5.ai) may be shut down at any time. Self-host from this repository if you need a lasting copy.
 
 ## Screenshots
 
@@ -21,7 +19,6 @@ A fun open-source experiment for testing how strong LLMs really are at classic b
 
 ## Games
 
-
 | Game    | Notes                                                                   |
 | ------- | ----------------------------------------------------------------------- |
 | Chess   | Standard international chess (castling, en passant, promotion)          |
@@ -30,11 +27,9 @@ A fun open-source experiment for testing how strong LLMs really are at classic b
 | Gomoku  | 15×15 free-style                                                        |
 | Othello | 8×8 Reversi; flip discs; majority wins                                  |
 
-
 ### Chess notation (SAN)
 
 Move history and model replies use **Standard Algebraic Notation (SAN)** from `chess.js`. Piece letters are uppercase; pawns have **no** letter prefix.
-
 
 | Piece  | SAN prefix | Examples                   |
 | ------ | ---------- | -------------------------- |
@@ -45,12 +40,11 @@ Move history and model replies use **Standard Algebraic Notation (SAN)** from `c
 | Queen  | `Q`        | `Qh5`, `Qxf7#`             |
 | King   | `K`        | `Ke2`, `O-O`, `O-O-O`      |
 
-
 Notes:
 
-- **`N` for Knight** — `K` is reserved for the King.
+- `N` **for Knight** — `K` is reserved for the King.
 - **Pawns** — destination square only (`e4`); captures use file + `x` + square (`exd5`).
-- **`+` / `#`** — appended only when the move gives check or checkmate (e.g. `Nd2+`, `Qxf7#`).
+- `+` **/** `#` — appended only when the move gives check or checkmate (e.g. `Nd2+`, `Qxf7#`).
 - **Castling** — `O-O` (kingside), `O-O-O` (queenside).
 
 Xiangqi and other games use different formats (e.g. Xiangqi: `from` + `to` coordinates like `h3e3`).
@@ -84,13 +78,11 @@ When **on** (Chess, Xiangqi, Othello only), the prompt includes a **list of lega
 - Default: **on** for supported games.
 - Implementation: `legalMovesProtection` in each engine’s `toPromptView` (e.g. `src/lib/games/chess.ts`).
 
-
 | Setting                | Affects      | Main effect                                          |
 | ---------------------- | ------------ | ---------------------------------------------------- |
 | Illegal strikes        | Model output | Unparseable/illegal model moves accumulate; 3 → loss |
 | Tactical Guidance      | Prompt       | “Play actively but don’t blunder” style hints        |
 | Legal Moves Protection | Prompt       | Full legal-move list (Chess / Xiangqi / Othello)     |
-
 
 **Stricter benchmark:** turn both prompt options **off**; illegal-strike rules still apply. **Easier, smoother games:** leave both **on**.
 
@@ -102,7 +94,6 @@ OpenAI · Anthropic · Google · xAI · Meta · Mistral · DeepSeek · Alibaba �
 
 Arena **Reasoning** is four levels: **Off / Low / Medium / High**. Each maps to the closest provider knobs (not vendor defaults left unset).
 
-
 | Arena  | OpenAI   | Meta      | xAI      | Moonshot | DeepSeek          | Alibaba                                  | Gemini    |
 | ------ | -------- | --------- | -------- | -------- | ----------------- | ---------------------------------------- | --------- |
 | Off    | `none`   | `minimal` | `low`    | `low`    | thinking disabled | `enable_thinking: false`                 | `MINIMAL` |
@@ -110,15 +101,12 @@ Arena **Reasoning** is four levels: **Off / Low / Medium / High**. Each maps to 
 | Medium | `medium` | `medium`  | `medium` | `high`   | enabled + `high`  | thinking on · budget 16 384 · max 49 152 | `MEDIUM`  |
 | High   | `high`   | `high`    | `high`   | `max`    | enabled + `max`   | thinking on · budget 32 768 · max 65 536 | `HIGH`    |
 
-
-
 | Arena  | Anthropic Fable | Anthropic Opus/Sonnet      | Zhipu                                     | MiniMax M3        | MiniMax M2.x   | Mistral     |
 | ------ | --------------- | -------------------------- | ----------------------------------------- | ----------------- | -------------- | ----------- |
 | Off    | effort `low`    | thinking disabled          | disabled (5.1/5.2); 5.3 always on → `low` | thinking disabled | always enabled | prompt only |
 | Low    | effort `low`    | adaptive + effort `low`    | enabled (+ `low` on GLM-5.2/5.3)          | adaptive          | always enabled | prompt hint |
 | Medium | effort `medium` | adaptive + effort `medium` | enabled (+ `high` on GLM-5.2/5.3)         | adaptive          | always enabled | prompt hint |
 | High   | effort `high`   | adaptive + effort `high`   | enabled (+ `max` on GLM-5.2/5.3)          | enabled           | always enabled | prompt hint |
-
 
 When reasoning is on, OpenAI-compatible and Anthropic paths set `max_*_tokens` by Arena level: **Low 8 192 · Medium 16 384 · High 32 768**. Anthropic **Off** stays at **1024**. Providers that cannot disable thinking (Meta / xAI / Moonshot) use the Low budget at Arena Off. **Alibaba** uses explicit `thinking_budget` plus a strictly larger `max_completion_tokens` (Low 16 384 · Medium 49 152 · High 65 536) so DashScope accepts the request. Implementation: `src/lib/llm/reasoning.ts` (used from `complete.ts`). Mistral has no API knobs — only a short prompt hint via `reasoningPromptHint`. Gemini only sets `thinkingLevel` (no max-token override).
 
@@ -143,7 +131,6 @@ LLM proxy failures return **HTTP 502** with a JSON `code` so the Play UI can cho
 
 ### Shared codes (`src/lib/api/errors.ts`)
 
-
 | `code`                 | Meaning                                             | Auto-retry (Play) |
 | ---------------------- | --------------------------------------------------- | ----------------- |
 | `rate_limited`         | **This site’s** rate / concurrency limit (HTTP 429) | 30s × 2           |
@@ -154,7 +141,6 @@ LLM proxy failures return **HTTP 502** with a JSON `code` so the Play UI can cho
 | `permission_error`     | Key lacks access                                    | no                |
 | `model_unavailable`    | Bad request / unknown model / other 4xx             | no                |
 | `server_error`         | Provider 5xx, overload, or network failure          | 1s → 2s → 4s × 3  |
-
 
 ## Aborted
 
@@ -189,12 +175,10 @@ Rate limits are keyed on the client IP, which can only be trusted when a reverse
 proxy you control rewrites the forwarding headers. Set these when deploying
 behind nginx, Cloudflare, Vercel, or similar:
 
-
 | Variable              | Default | Meaning                                |
 | --------------------- | ------- | -------------------------------------- |
 | `TRUST_PROXY_HEADERS` | off     | Honour `x-forwarded-for` / `x-real-ip` |
 | `TRUSTED_PROXY_HOPS`  | `1`     | Proxies between the client and the app |
-
 
 Without `TRUST_PROXY_HEADERS` every caller shares one bucket, so per-client
 limits become site-wide limits. Leaving it on while *not* behind a proxy is

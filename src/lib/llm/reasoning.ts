@@ -35,8 +35,8 @@ export function reasoningIsOn(level: ReasoningLevel): boolean {
 
 /**
  * True when Arena Off can map to a real disable / none / thinking-off knob.
- * Meta, xAI, Moonshot, Gemini, Fable, MiniMax M2, Mistral, GLM-5.3,
- * GPT-6 Astra cannot fully turn off.
+ * Meta, xAI, Moonshot, Gemini, Fable, Opus 5.5, MiniMax M2, Mistral,
+ * GLM-5.3+, GPT-6 / 6.2 Astra|Sol cannot fully turn off.
  */
 export function supportsReasoningOff(
   providerId: ProviderId,
@@ -44,20 +44,20 @@ export function supportsReasoningOff(
 ): boolean {
   switch (providerId) {
     case "openai":
-      // GPT-6 Astra rejects reasoning_effort none; Off is not available.
+      // GPT-6 / 6.2 Astra & 6.2 Sol reject reasoning_effort none.
       return !openaiAlwaysThinking(model);
     case "deepseek":
     case "alibaba":
       return true;
     case "zhipu":
-      // GLM-5.3 always thinks; Off is rejected by the API.
+      // GLM-5.3+ always thinks; Off is rejected by the API.
       return !zhipuAlwaysThinking(model);
     case "minimax":
       // M3 can disable; M2.x ignores disabled.
       return !/m2/i.test(model);
     case "anthropic":
-      // Fable cannot disable thinking; Opus / Sonnet can.
-      return !/fable/i.test(model);
+      // Fable and Opus 5.5 cannot disable thinking; Sonnet can.
+      return !anthropicAlwaysThinking(model);
     case "meta":
     case "xai":
     case "moonshot":
@@ -69,19 +69,27 @@ export function supportsReasoningOff(
   }
 }
 
-/** Zhipu GLM-5.3 rejects thinking.disabled; effort must be low | high | max. */
+/** Zhipu GLM-5.3+ rejects thinking.disabled; effort must be low | high | max. */
 function zhipuAlwaysThinking(model: string): boolean {
-  return /glm-5\.3/i.test(model);
+  return /glm-5\.[34]/i.test(model);
 }
 
-/** OpenAI GPT-6 Astra cannot set reasoning_effort to none. */
+/**
+ * OpenAI models that reject reasoning_effort none
+ * (GPT-6 Astra, GPT-6.2 Astra / Sol).
+ */
 function openaiAlwaysThinking(model: string): boolean {
-  return /gpt-6-astra/i.test(model);
+  return /(gpt-6(\.2)?-astra|gpt-6\.2-sol)/i.test(model);
+}
+
+/** Anthropic Fable + Opus 5.5: thinking always on. */
+function anthropicAlwaysThinking(model: string): boolean {
+  return /fable/i.test(model) || /opus-5\.5/i.test(model);
 }
 
 /** GLM-5.2+ accept reasoning_effort low | high | max when thinking is on. */
 function zhipuHasEffortGrades(model: string): boolean {
-  return /glm-5\.[23]/i.test(model);
+  return /glm-5\.[234]/i.test(model);
 }
 
 
@@ -131,7 +139,7 @@ export function applyOpenAiStyleReasoning(
 
   switch (providerId) {
     case "openai": {
-      // Astra cannot disable; Off → low (Arena hides Astra when Off).
+      // GPT-6 / 6.2 Astra|Sol cannot disable; Off → low (Arena hides when Off).
       if (openaiAlwaysThinking(model) && level === "off") {
         body.reasoning_effort = "low";
         body.max_completion_tokens = alwaysOnOffBudget();
@@ -287,7 +295,7 @@ export function applyAnthropicReasoning(
   level: ReasoningLevel,
   model: string,
 ): void {
-  const isFable = /fable/i.test(model);
+  const alwaysOn = anthropicAlwaysThinking(model);
   const effort =
     level === "off" || level === "low"
       ? "low"
@@ -295,11 +303,12 @@ export function applyAnthropicReasoning(
         ? "medium"
         : "high";
 
-  if (isFable) {
+  if (alwaysOn) {
     body.max_tokens =
       level === "off"
         ? ANTHROPIC_OFF_MAX_TOKENS
         : maxTokensForReasoningLevel(level);
+    body.thinking = { type: "adaptive" };
     body.output_config = { effort };
     return;
   }
@@ -315,9 +324,9 @@ export function applyAnthropicReasoning(
   body.output_config = { effort };
 }
 
-/** Gemini 3.8+ rejects thinkingLevel MINIMAL; Off falls back to LOW. */
+/** Gemini 3.8 / 4.x reject thinkingLevel MINIMAL; Off falls back to LOW. */
 function geminiSupportsMinimalThinking(model: string): boolean {
-  return !/gemini-3\.8/i.test(model);
+  return !/gemini-(3\.8|4)/i.test(model);
 }
 
 /** Google Gemini generateContent knobs. */
